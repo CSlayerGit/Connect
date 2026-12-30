@@ -36,9 +36,10 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       if (req.mode === 'navigate') {
-        return (await cache.match('index.html')) || fetch(req);
+        return (await cache.match('index.html', { ignoreVary: true })) || fetch(req);
       }
-      return (await cache.match(req, { ignoreSearch: true })) || fetch(req);
+      // ignoreVary: a host that answers with "Vary: Origin" must not make a cached file miss for module scripts.
+      return (await cache.match(req, { ignoreSearch: true, ignoreVary: true })) || fetch(req);
     })(),
   );
 });

@@ -1,22 +1,20 @@
-// Placeholder shell from the starter kit. Milestone M1 replaces this file (see the build spec, section 9).
+// Entry point (build spec, section 9.6).
 import '@fontsource-variable/newsreader/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/components.css';
+import './styles/screens.css';
 import { render } from 'preact';
+import { applyTheme } from './app/prefs';
+import { boot } from './app/store';
+import { registerServiceWorker } from './app/sw-client';
+import { App } from './ui/App';
 
-function App() {
-  return (
-    <main>
-      <h1 class="name">Connect</h1>
-      <p>
-        Starter kit {__APP_VERSION__} ({__BUILD_ID__}). The core library is in src/lib; the interface is not built yet.
-      </p>
-    </main>
-  );
-}
-
-render(<App />, document.getElementById('app')!);
-
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  void navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' });
+// frame-ancestors cannot be set from a meta tag: refuse to run inside a frame.
+if (window.top === window.self) {
+  applyTheme();
+  render(<App />, document.getElementById('app')!);
+  void boot();
+  void registerServiceWorker();
+  if (import.meta.env.DEV) void import('./ui/dev');
 }
