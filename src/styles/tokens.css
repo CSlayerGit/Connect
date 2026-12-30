@@ -1,0 +1,108 @@
+/* Connect design tokens. Every colour, size and duration in the app comes from here. */
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --paper: #F5F6F2;          /* app background */
+  --surface: #FFFFFF;        /* sheets, inputs, menus */
+  --sunken: #ECEEE8;         /* search field, pressed rows, section headers */
+  --line: #DDE2DB;           /* hairlines between rows */
+  --line-strong: #C3CBC3;    /* input borders */
+  --scrim: rgb(14 21 18 / 0.45);
+
+  /* text */
+  --ink: #16201B;            /* 15.4:1 on paper */
+  --ink-2: #55615A;          /* secondary text, 6.0:1 */
+  --ink-3: #68736C;          /* placeholders and disabled only, 4.5:1 */
+
+  /* brand */
+  --primary: #1F5C45;        /* bottle green: buttons, links, active tab; 7.2:1 on paper */
+  --primary-press: #17463A;
+  --on-primary: #FFFFFF;     /* 7.9:1 on primary */
+  --primary-tint: #E3EEE8;   /* selected chips, today highlight */
+  --brass: #8A6412;          /* favourite star outline, "due" text; 5.0:1 on paper */
+  --brass-fill: #E3B95B;     /* filled star, due dot (never text) */
+  --danger: #B3261E;
+  --danger-tint: #FBEAE8;
+
+  /* monogram tiles: background / letter, picked by tintIndex(id) */
+  --tint-0-bg: #D7EAE0; --tint-0-fg: #22593D;
+  --tint-1-bg: #D7E5EA; --tint-1-fg: #224B59;
+  --tint-2-bg: #D7DAEA; --tint-2-fg: #222B59;
+  --tint-3-bg: #E2D7EA; --tint-3-fg: #422259;
+  --tint-4-bg: #EAD7E0; --tint-4-fg: #59223D;
+  --tint-5-bg: #EADDD7; --tint-5-fg: #593422;
+  --tint-6-bg: #EAE5D7; --tint-6-fg: #594B22;
+  --tint-7-bg: #E0EAD7; --tint-7-fg: #3D5922;
+
+  /* type */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-name: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --text-xs: 0.8125rem;      /* 13: captions, tab labels */
+  --text-sm: 0.9375rem;      /* 15: secondary lines, chips */
+  --text-md: 1.0625rem;      /* 17: body, inputs, buttons */
+  --text-lg: 1.25rem;        /* 20: names in lists (serif) */
+  --text-xl: 1.75rem;        /* 28: screen titles (serif) */
+  --text-2xl: 2.125rem;      /* 34: name on the person screen (serif) */
+
+  /* space: multiples of 4 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+
+  /* shape */
+  --r-control: 10px;         /* buttons, inputs, rows of settings */
+  --r-tile: 10px;            /* 40px monogram */
+  --r-tile-lg: 18px;         /* 72px monogram */
+  --r-sheet: 20px;           /* top corners of sheets */
+  --r-pill: 999px;           /* chips, the add button */
+
+  /* elevation: only floating things cast a shadow */
+  --shadow-float: 0 6px 20px rgb(14 21 18 / 0.18), 0 1px 3px rgb(14 21 18 / 0.12);
+  --shadow-sheet: 0 -8px 32px rgb(14 21 18 / 0.16);
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 120ms;
+  --t-sheet: 240ms;
+
+  /* layout */
+  --tap: 44px;               /* minimum touch target */
+  --header-h: 52px;
+  --tabbar-h: 56px;
+  --content-max: 640px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Dark values. Applied when the system is dark (unless the owner forced light) or when the owner forced dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #0E1512; --surface: #17201C; --sunken: #0A100E; --line: #2A3630; --line-strong: #3A4841;
+    --scrim: rgb(0 0 0 / 0.6);
+    --ink: #E8EDE9; --ink-2: #9BA8A0; --ink-3: #7C8A82;
+    --primary: #7FCDA9; --primary-press: #6BB896; --on-primary: #0E1512; --primary-tint: #1D3A2E;
+    --brass: #E3B95B; --brass-fill: #E3B95B; --danger: #F2867E; --danger-tint: #3A1F1C;
+    --tint-0-bg: #2F4C3D; --tint-0-fg: #C4E9D6; --tint-1-bg: #2F454C; --tint-1-fg: #C4DFE9;
+    --tint-2-bg: #2F334C; --tint-2-fg: #C4CAE9; --tint-3-bg: #402F4C; --tint-3-fg: #D9C4E9;
+    --tint-4-bg: #4C2F3D; --tint-4-fg: #E9C4D6; --tint-5-bg: #4C382F; --tint-5-fg: #E9D0C4;
+    --tint-6-bg: #4C452F; --tint-6-fg: #E9DFC4; --tint-7-bg: #3D4C2F; --tint-7-fg: #D6E9C4;
+    --shadow-float: 0 6px 20px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0E1512; --surface: #17201C; --sunken: #0A100E; --line: #2A3630; --line-strong: #3A4841;
+  --scrim: rgb(0 0 0 / 0.6);
+  --ink: #E8EDE9; --ink-2: #9BA8A0; --ink-3: #7C8A82;
+  --primary: #7FCDA9; --primary-press: #6BB896; --on-primary: #0E1512; --primary-tint: #1D3A2E;
+  --brass: #E3B95B; --brass-fill: #E3B95B; --danger: #F2867E; --danger-tint: #3A1F1C;
+  --tint-0-bg: #2F4C3D; --tint-0-fg: #C4E9D6; --tint-1-bg: #2F454C; --tint-1-fg: #C4DFE9;
+  --tint-2-bg: #2F334C; --tint-2-fg: #C4CAE9; --tint-3-bg: #402F4C; --tint-3-fg: #D9C4E9;
+  --tint-4-bg: #4C2F3D; --tint-4-fg: #E9C4D6; --tint-5-bg: #4C382F; --tint-5-fg: #E9D0C4;
+  --tint-6-bg: #4C452F; --tint-6-fg: #E9DFC4; --tint-7-bg: #3D4C2F; --tint-7-fg: #D6E9C4;
+  --shadow-float: 0 6px 20px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.5);
+}
