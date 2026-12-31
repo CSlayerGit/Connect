@@ -1,7 +1,7 @@
 // The top of the interface: one screen per phase, and in the unlocked phase the tabs with the screens stacked above them.
 import { useEffect } from 'preact/hooks';
 import { phase, lock } from '../app/store';
-import { route, go } from '../app/router';
+import { route, go, back } from '../app/router';
 import { People, searchInput } from '../screens/People';
 import { Today } from '../screens/Today';
 import { Settings, SettingsPage } from '../screens/Settings';
@@ -13,7 +13,7 @@ import { Import } from '../screens/Import';
 import { Setup } from '../screens/Setup';
 import { Lock } from '../screens/Lock';
 import { OtherTab, Unsupported } from '../screens/Blocking';
-import { AddButton, TabBar, cx } from './components';
+import { Dock, cx } from './components';
 import { type LayerSpec, LayerStack, ToastHost } from './layers';
 import { currentTab, isTabRoute, runEscape, underPerson } from './ui-state';
 
@@ -56,9 +56,9 @@ function Unlocked() {
 
   const layers: LayerSpec[] = [];
   if (r.name === 'settings' && r.section !== 'root') {
-    layers.push({ key: `settings:${r.section}`, kind: 'push', node: <SettingsPage section={r.section} /> });
+    layers.push({ key: `settings:${r.section}`, kind: 'push', node: <SettingsPage section={r.section} />, onBack: () => back('#/settings') });
   }
-  if (under) layers.push({ key: `person:${under}`, kind: 'push', node: <Person id={under} /> });
+  if (under) layers.push({ key: `person:${under}`, kind: 'push', node: <Person id={under} />, onBack: () => back() });
   if (r.name === 'person-new') layers.push({ key: 'new', kind: 'modal', node: <PersonNew /> });
   else if (r.name === 'person-edit') layers.push({ key: `edit:${r.id}`, kind: 'modal', node: <PersonEdit id={r.id} /> });
   else if (r.name === 'entry-new') layers.push({ key: 'entry:new', kind: 'modal', node: <Entry personId={r.personId} /> });
@@ -68,12 +68,11 @@ function Unlocked() {
   const covered = layers.length > 0;
   return (
     <>
-      <div class="tabs" inert={covered}>
+      <div class="tabs" inert={covered} data-under={layers[0]?.kind}>
         <div class={cx('tab-screen', tab !== 'people' && 'tab-screen-off')} inert={tab !== 'people'}><People /></div>
         {tab === 'today' && <div class="tab-screen"><Today /></div>}
         {tab === 'settings' && <div class="tab-screen"><Settings /></div>}
-        {tab !== 'settings' && <AddButton />}
-        <TabBar />
+        <Dock />
       </div>
       <LayerStack layers={layers} />
       <ToastHost />

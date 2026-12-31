@@ -36,7 +36,7 @@ This spec tells an executing agent how to finish Connect on top of a tested star
 | Sync | Whole-file optimistic concurrency on the Git blob SHA; per-record newest-wins merge with tombstones |
 | Device storage | IndexedDB holds only ciphertext; localStorage holds three non-sensitive preferences |
 | Stack | TypeScript 7.1, Vite 8.4, Preact 11.3 with Signals 2.12, Vitest 5.1, Node 22.12 or newer |
-| Runtime dependencies | `preact`, `@preact/signals`, `hash-wasm`, `lucide-preact`, `@fontsource-variable/newsreader`. No others |
+| Runtime dependencies | `preact`, `@preact/signals`, `hash-wasm`, `lucide-preact`. No others |
 | Routing | Hash routes (`#/p/<id>`), so GitHub Pages needs no rewrite rules |
 | Offline | Hand-written service worker that precaches every built file |
 | Language | English. All strings live in `src/ui/strings.ts` |
@@ -616,7 +616,6 @@ The kit is a working Vite project. This section says what each file is, which on
 | `@preact/signals` | 2.12.0 | State |
 | `hash-wasm` | 4.13.0 | Argon2id |
 | `lucide-preact` | 1.97.0 | Icons, imported one by one so only used icons ship |
-| `@fontsource-variable/newsreader` | 6.0.3 | Self-hosted serif for names; `wght.css` only (4 files, 114 KB) |
 | `vite` | 8.4.6 | Dev server and build |
 | `typescript` | 7.1.2 | Type-check only (`noEmit`) |
 | `vitest` | 5.1.2 | Tests |
@@ -690,7 +689,7 @@ Crypto and service workers need a secure context. `localhost` counts; a LAN addr
 In this order:
 
 1. If `window.top !== window.self`, stop: render nothing.
-2. Import `@fontsource-variable/newsreader/wght.css`, then `tokens.css`, `base.css`, `components.css`, `screens.css`.
+2. Import `tokens.css`, `base.css`, `components.css`, `screens.css`.
 3. `applyTheme()` from `prefs.ts`.
 4. `render(<App />, document.getElementById('app'))`.
 5. `void boot()` from the store, then `void registerServiceWorker()`.
@@ -750,15 +749,15 @@ Catch by `instanceof`, switch on `kind`, and take the text from `strings.ts`. An
 
 ## 11. Design system
 
-Connect looks like a pocket address book: bottle-green cover, cool paper pages, names set in a serif like calling cards, an A to Z thumb index. Every value below already exists as a CSS variable in `src/styles/tokens.css`.
+Connect looks like a pocket address book that feels at home on an iPhone: bottle-green cover, cool paper pages, names set bold, an A to Z thumb index, and the bars, gestures and motion of the phone it runs on. Every value below already exists as a CSS variable in `src/styles/tokens.css`.
 
 ### 11.1 Principles
 
 1. **Names are the heroes.** A person’s name is the largest, most characterful thing on any screen it appears on. Everything else is quiet.
-2. **Ruled paper, not cards.** Lists are rows divided by hairlines. Boxes with borders and shadows are reserved for things that float: the add button, sheets, dialogs, toasts.
+2. **Ruled paper, not cards.** Lists are rows divided by hairlines. Boxes with borders and shadows are reserved for things that float: the tab bar, the add button, sheets, dialogs, toasts.
 3. **One accent, one signal.** Green means “act”. Brass means “needs attention”: favourites and people who are due. No other decorative colour.
 4. **One hand, one thumb.** Primary actions sit in the bottom third. Every target is at least 44 px.
-5. **Motion explains.** A screen slides in from where it came; nothing animates on its own.
+5. **Motion explains.** A screen slides in from where it came and follows the finger that sends it back. Every change of state has a short transition; nothing animates on its own, and nothing loops except the spinner.
 
 ### 11.2 Colour
 
@@ -785,50 +784,53 @@ The theme follows the system unless `prefs.theme` forces `light` or `dark`, whic
 
 ### 11.3 Type
 
-Two families. Names and screen titles use **Newsreader** (variable, self-hosted) through the `.name` class. Everything else uses the platform’s system font, so the app feels native and costs no bytes.
+One family: the platform’s system font, so the app feels native and costs no bytes. Names and titles carry the `.name` class, which sets weight 600 and slightly tighter letter spacing. (Version 1.0 set them in a serif, Newsreader. The owner found it too much and it was removed.)
 
-| Role | Family | Size / line height | Weight |
-| --- | --- | --- | --- |
-| Name on the person screen | Newsreader | 34 / 38 px (`--text-2xl`) | 500 |
-| Screen title | Newsreader | 28 / 32 px (`--text-xl`) | 500 |
-| Name in a list row | Newsreader | 20 / 24 px (`--text-lg`) | 500 |
-| Body, inputs, buttons | System | 17 / 24 px (`--text-md`) | 400; buttons 600 |
-| Secondary line, chips | System | 15 / 20 px (`--text-sm`) | 400 |
-| Labels, captions, tab labels | System | 13 / 16 px (`--text-xs`) | 600 for labels, 400 for captions |
+| Role | Size / line height | Weight |
+| --- | --- | --- |
+| Large title of a tab, name on the person screen | 34 / 39 px (`--text-2xl`) | 700 |
+| Title on setup and lock | 28 / 32 px (`--text-xl`) | 600 |
+| Empty-state title | 20 / 24 px (`--text-lg`) | 600 |
+| Name in a list row, small title in a header | 17 / 22 px (`--text-md`) | 600 |
+| Body, inputs, buttons | 17 / 24 px (`--text-md`) | 400; buttons 600 |
+| Secondary line, chips | 15 / 20 px (`--text-sm`) | 400 |
+| Labels, captions, tab labels, segments | 13 / 16 px (`--text-xs`) | 600 for labels, 400 for captions |
 
 Sentence case everywhere. No all-caps labels, no letter-spaced text. Join two facts with words, not symbols: “Designer at Acme”, “Met in Lisbon, May 2024”.
 
 ### 11.4 Shape, space, elevation
 
 - Spacing uses `--s1` to `--s12` (4 to 48 px). Screen side padding is 16 px. Rows are at least 64 px tall; form fields are 48 px.
-- Radii carry meaning: 10 px for controls and small monograms, 18 px for the large monogram, 20 px for the top of sheets, full pill for chips and the add button.
-- Two shadows only: `--shadow-float` (add button, toast, dialog) and `--shadow-sheet`.
-- Layers, low to high: tab bar 10, add button 20, overlay screens 30, scrim and sheets 40, dialogs 50, toast 60.
+- Radii carry meaning: 10 px for controls and small monograms, 18 px for the large monogram, 20 px for the top of sheets, full pill for chips, the search field, icon buttons, the tab bar, the add button and toasts.
+- Two shadows only: `--shadow-float` (tab bar, add button, toast, dialog) and `--shadow-sheet`.
+- Glass: the header and the stuck search field use `--glass-bar` (paper at 80%) over a 20 px backdrop blur once content is under them; the tab bar uses `--glass-float` (surface at 72%) with a `--glass-line` edge. Content scrolls under all three.
+- Layers, low to high: header 5 (inside its screen), fade behind the dock 9, dock (tab bar and add button) 10, shade over a covered screen 25, overlay screens 30, scrim and sheets 40, dialogs 50, toast 60.
 - Content is capped at 640 px wide and centred; on a laptop the paper background fills the rest.
-- Respect the safe areas with `--safe-top` and `--safe-bottom` on the header, tab bar, add button and sheets.
+- Respect the safe areas with `--safe-top` and `--safe-bottom` on the header, dock and sheets. The dock floats `--dock-bottom` above the bottom edge: 12 px, or the bottom safe area less 10 px where that is more.
 
 ### 11.5 Shared components (`src/ui/`)
 
 | Component | Specification |
 | --- | --- |
 | `Monogram` | Square tile, 40 px (radius 10) or 72 px (radius 18). Background and letter colour from the tint pair. Letters from `initials(name)`, `.name` class, 17 or 30 px |
-| `PersonRow` | Monogram 40, then name (one line, ellipsis) over a secondary line in `--ink-2` (one line, ellipsis). A filled brass star at the right when favourite. Hairline below, inset 72 px from the left. Pressed state: `--sunken` background. `content-visibility: auto; contain-intrinsic-size: auto 64px` |
-| `ScreenHeader` | 52 px plus top safe area. Tab screens: title left in `.name`, actions right. Pushed screens: back chevron left, actions right |
+| `PersonRow` | Monogram 40, then name (17 px 600, one line, ellipsis) over a secondary line in `--ink-2` (one line, ellipsis). A filled brass star at the right when favourite. Hairline below, inset 72 px from the left. Pressed state: `--sunken` background at once, fading back over `--t-press` on release. `content-visibility: auto; contain-intrinsic-size: auto 64px` |
+| `ScreenHeader` | 52 px plus top safe area, floating over the scroll area: clear at rest, `--glass-bar` with a hairline once content is under it. Back chevron left on pushed screens, a small centred title (17 px 600), actions right. With `collapse` the small title is hidden until the screen’s large title has scrolled under the header, then fades in. `below` pins a strip under the bar (the banner). The screen element carries `screen-nav` and the ref from `useNav()`, which measures the header into `--head-h` and sets `data-nav` to `top`, `scrolled` or `collapsed` |
+| `LargeTitle` | First thing in a tab’s scroll area: the tab’s name at 34 px 700. It is the screen’s `h1` and scrolls away with the content |
 | `ModalHeader` | “Cancel” left (quiet text button), title centred 17 px 600, “Save” right (primary text button, disabled until the form is valid and changed) |
-| `TabBar` | 56 px plus bottom safe area, paper background, hairline on top. Three equal items: icon 24 over label 13. Active item in `--primary` with label weight 600 |
-| `AddButton` | 56 px circle, `--primary` background, plus icon 26 in `--on-primary`, `--shadow-float`. Fixed 16 px from the right, 16 px above the tab bar. `aria-label="Add person"` |
-| `SearchField` | 44 px, `--sunken` background, radius 10, search icon 18 at left, clear button at right when not empty. `type="search"`, `enterkeyhint="search"`, `autocapitalize="off"` |
+| `TabBar` | A floating capsule, at least 60 px tall, `--glass-float` over a 24 px backdrop blur, `--glass-line` edge, `--shadow-float`. Three equal items: icon 24 over label 13 (capped at 15 px however large the text setting). Active item in `--primary` with label weight 600, on a `--primary-tint` pill that slides from tab to tab. Rendered by `Dock` |
+| `AddButton` | 60 px circle beside the tab bar, 8 px to its right, `--primary` background, plus icon 26 in `--on-primary`, `--shadow-float`. `aria-label="Add person"`. On Settings it folds to nothing and the tab bar takes the full width. Rendered by `Dock`, with a fade of paper behind both so rows do not collide with them |
+| `SearchField` | 44 px, `--sunken` background, full pill, search icon 18 at left, clear button at right when not empty. `type="search"`, `enterkeyhint="search"`, `autocapitalize="off"` |
 | `Chip` | 32 px pill, 15 px text. Filter chip: `--sunken`; selected: `--primary-tint` background, `--primary` text, check icon 16. Tag chip in forms adds a remove button |
 | `Button` | 48 px, radius 10, weight 600. `primary` (filled), `secondary` (1 px `--line-strong` border), `quiet` (text only, `--primary`), `danger` (text only, `--danger`). Busy state: spinner replaces the label, `aria-busy="true"`, disabled |
-| `IconButton` | 44 px square target, icon 22, always with `aria-label` |
+| `IconButton` | 44 px round target, icon 22, always with `aria-label`. Pressed: `--sunken` and 92% size |
 | `Field` | Label above (13 px 600 `--ink-2`), control 48 px on `--surface` with 1 px `--line-strong` border, radius 10. Focus: 2 px `--primary` border. Error: `--danger` border and a 13 px message below, linked with `aria-describedby` |
 | `TextArea` | Same frame as `Field`; grows with content from 3 to 12 lines, then scrolls |
 | `DateParts` | Three native selects in one row: Day, Month, Year. Any may stay on a dash. Produces `YYYY`, `YYYY-MM`, `YYYY-MM-DD`, or `--MM-DD` in birthday mode |
 | `TagInput` | Chips for chosen tags, then a text input. Enter, comma or blur adds the tag through `normalizeTag`. Below it, up to 8 suggestion chips from `store.tags` filtered by what is typed |
-| `Sheet` | Bottom sheet over a scrim: `--surface`, top radius 20, a list of 52 px action rows (icon 22, label 17), Cancel last. Closes on scrim tap, Escape and Back |
+| `Sheet` | Bottom sheet over a scrim: `--surface`, top radius 20, a 36 × 5 px grabber, a list of 52 px action rows (icon 22, label 17), Cancel last. Closes on scrim tap, Escape, Back, or by dragging it down: past 35% of its height or with a flick it goes, otherwise it settles back. A drag that starts on the rows moves the sheet only when they are scrolled to the top |
 | `Dialog` | Centred, max 320 px, radius 20, title 17 px 600, body 15 px, two buttons side by side with the safe choice on the left. Focus is trapped; Escape cancels |
-| `ToastHost` | One toast at a time, 16 px above the tab bar. `--ink` background, `--paper` text, radius 10, optional action in `--primary-tint`. `role="status"` |
-| `Banner` | Full-width strip under the header: `--primary-tint` background, 15 px text, one quiet action button. Error variant uses `--danger-tint` |
+| `ToastHost` | One toast at a time, centred, 12 px above the dock. `--ink` background, `--paper` text, full pill, optional action in `--primary-tint`. `role="status"` |
+| `Banner` | Full-width strip pinned under the header bar (its `below`): `--primary-tint` background, 15 px text, one quiet action button. Error variant uses `--danger-tint` |
 | `SyncIndicator` | Icon button in the People header reflecting `syncView.status`; section 12.11 |
 | `EmptyState` | Centred in the scroll area: icon 40 in `--ink-3`, title in `.name` 20 px, one sentence in `--ink-2`, one primary button |
 | `Spinner` | 20 px ring, 2 px stroke in the current text colour, one rotation per 0.8 s |
@@ -852,16 +854,28 @@ Import each icon by name from `lucide-preact`, 1.75 px stroke, size as specified
 
 ### 11.7 Motion
 
+Durations and curves are tokens: `--t-screen` 380 ms, `--t-sheet` 340 ms, `--t-press` 320 ms, `--t-state` 200 ms, `--t-fast` 120 ms; `--ease` (fast start, long settle) for anything that travels, `--ease-pop` (slight overshoot) for small things that land.
+
 | Event | Motion |
 | --- | --- |
-| Person screen opens | Slides in from the right over 240 ms with `--ease`; closing reverses it |
-| Modal form or sheet opens | Slides up from the bottom over 240 ms; scrim fades in |
-| Toast | Fades and rises 8 px over 120 ms |
-| Press | Background changes to `--sunken` at once; no scale effects |
+| Pushed screen opens (person, settings page) | Slides in from the right over `--t-screen`. The screen beneath moves 28% to the left and dims (`--under-dim`). Closing reverses both |
+| Back swipe | A touch that starts within 24 px of the left edge of a pushed screen drags it; the screen beneath slides back and brightens in step. Released past half the width, or with a flick, the screen closes; otherwise it settles back. The app takes that touch itself so that iOS does not also run its own back swipe |
+| Modal form opens | Slides up from the bottom over `--t-sheet`. The screen beneath steps back to 96% and dims |
+| Sheet opens, closes | Slides up over `--t-sheet` while the scrim fades in; slides down over 240 ms while the scrim fades out. Follows the finger when dragged |
+| Dialog opens, closes | Fades in from 108% size; fades out to 96% |
+| Toast | Rises 16 px and fades in with `--ease-pop`; sinks and fades out |
+| Large title scrolls away | The small title in the header fades and rises in over `--t-state`; the header (and on People the stuck search field) turns to glass |
+| Tab changes | The selection pill slides to the new tab with `--ease-pop`; the incoming tab fades in from 98.5% over `--t-state`. The add button folds away on Settings |
+| Press | Rows and quiet buttons: `--sunken` at once, fading back over `--t-press`. Filled and round buttons, chips and tab icons also shrink a few percent and spring back |
+| Chip, switch, checkbox, segment, star | Colours cross-fade over `--t-state`. The check of a chip, checkbox or sheet row pops in; the switch knob stretches while pressed and slides with `--ease-pop`; the segmented control’s thumb slides; a star just turned on pops |
+| Banner, form error, empty state, setup step, lock screen | Banner unfolds; the others rise 8 px and fade in |
+| Unlock | The tabs fade in over `--t-sheet` |
 | Wrong passphrase | The field shakes 6 px, three times, over 300 ms |
-| Everything else | No animation. List rows, tabs and chips change state instantly |
+| Not animated | Rows entering, leaving or reordering in a list (search must stay under 50 ms with 2,000 people), the history note’s “show more”, theme changes, and the privacy veil, which must be instant |
 
-`prefers-reduced-motion` removes all of it; `base.css` already handles this globally.
+Closing a sheet, dialog or toast does not wait for its exit: `useExit` in `layers.tsx` leaves a lifeless copy behind for 260 ms and animates that, so Back, focus and navigation are exactly as fast as without it. No copy is left when the app locks or is veiled.
+
+`prefers-reduced-motion` removes all of it, drags included (a released drag jumps to its end); `base.css` already handles this globally. Glass falls back to the plain bar colour where `backdrop-filter` is missing.
 
 ### 11.8 Accessibility
 
@@ -959,9 +973,10 @@ Then `store.enter(unlocked)`. The People tab opens on its empty state.
 
 ```text
 +----------------------------------------+
-| People                    (sync) (sort)|  ScreenHeader
-| [ (search)  Search 214 people        ] |  SearchField
-| (Favourites) (berlin) (climbing) (More)|  chips, scroll sideways
+|                           (sync) (sort)|  ScreenHeader (small "People" fades in on scroll)
+| People                                 |  LargeTitle, scrolls away
+| ( (search)  Search 214 people        ) |  SearchField  \ scroll up with the title,
+| (Favourites) (berlin) (climbing) (More)|  chips        / then stick under the header
 |----------------------------------------|
 | A                                      |  sticky section header
 | [AB] Anna Berg                     (*) |  PersonRow
@@ -970,16 +985,14 @@ Then `store.enter(unlocked)`. The People tab opens on its empty state.
 |      Met at the Analytical Engine meetup| C
 | B                                      | .
 | [BS] Bob Stone                         | .
-|                                   (+)  |  AddButton
-|----------------------------------------|
-|   People        Today        Settings  |  TabBar
+|  (  People    Today    Settings  ) (+) |  Dock: TabBar and AddButton, floating over the list
 +----------------------------------------+
 ```
 
 - **Header.** Title “People”. `SyncIndicator`, then a sort button opening a sheet “Sort by”: “Name”, “Recently added”, “Recently contacted”. The current choice has a check; choosing sets `prefs.sortKey`.
 - **Search.** Placeholder “Search {n} people”. Results update on every keystroke with `runQuery()`.
 - **Chips.** “Favourites” first, then the 12 most used tags, then “More” opening a sheet with every tag and its count. Several selected tags narrow the list to people who have all of them.
-- **Sections and index.** With sort “Name” and an empty search box, group rows under sticky letters from `sectionLetter()`. When there are 30 or more people, show the index rail: a 24 px strip on the right edge listing the letters present, 13 px, weight 600, in `--primary`. Touching or dragging along it scrolls to that letter, shows the letter in a 56 px bubble beside the finger and calls `haptic()` on each change.
+- **Sections and index.** With sort “Name” and an empty search box, group rows under sticky letters from `sectionLetter()`. When there are 30 or more people, show the index rail: a 24 px strip on the right edge, from just below the search field and chips to just above the dock, listing the letters present, 13 px, weight 600, in `--primary`. Touching or dragging along it scrolls to that letter, shows the letter in a 56 px bubble beside the finger and calls `haptic()` on each change.
 - **Second line of a row**, first that applies: “{role} at {company}”, or the one that exists; else the first line of how you met; else “Met in {place}”; else the first three tags joined with commas; else no second line (the name centres vertically). With sort “Recently contacted” the second line is “Last contact {relativeDay}” or “No contact yet”; with “Recently added” it is “Added {relativeDay}”.
 - **End of list.** A centred caption “{n} people”.
 - **Scrolling.** The list is its own scroll container and stays mounted while a person screen is open, so the position survives going back.

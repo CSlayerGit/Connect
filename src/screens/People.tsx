@@ -1,5 +1,5 @@
 // People tab (build spec, section 12.4): search, chips, A to Z sections and the index rail.
-import { useCallback, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowUpDown, Users } from 'lucide-preact';
 import type { Person } from '../lib/model';
 import { type SortKey, runQuery, sectionLetter } from '../lib/search';
@@ -12,7 +12,7 @@ import { applyUpdate, updateReady } from '../app/sw-client';
 import { addDays, formatPartialDate } from '../lib/dates';
 import { S, SYNC_MESSAGE } from '../ui/strings';
 import { secondLine, toggle } from '../ui/format';
-import { Banner, Button, Chip, EmptyState, IconButton, PersonRow, ScreenHeader, SearchField, SyncIndicator } from '../ui/components';
+import { Banner, Button, Chip, EmptyState, IconButton, LargeTitle, PersonRow, ScreenHeader, SearchField, SyncIndicator, useNav } from '../ui/components';
 import { Sheet, SheetRow } from '../ui/layers';
 import { favoritesOnly, searchText, seedName, selectedTags } from '../ui/ui-state';
 
@@ -42,7 +42,9 @@ export function People() {
   const [sheet, setSheet] = useState<'sort' | 'tags' | null>(null);
   const [bubble, setBubble] = useState<{ letter: string; y: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
   const lastLetter = useRef('');
+  const nav = useNav();
 
   const text = searchText.value;
   const chosen = selectedTags.value;
@@ -78,6 +80,41 @@ export function People() {
 
   const open = useCallback((id: string) => go(`#/p/${id}`), []);
 
+  // The search field and chips stick under the header. The letters stick under them, and the index rail starts
+  // below them, so both need to know how tall they are and where they sit. Written to the DOM, not to state.
+  const hasList = total > 0;
+  useLayoutEffect(() => {
+    const el = nav.current;
+    const bar = tools.current;
+    const sc = scroller.current;
+    if (!el || !bar || !sc) return;
+    let frame = 0;
+    let top = '';
+    const place = () => {
+      frame = 0;
+      const next = `${Math.round(bar.getBoundingClientRect().bottom - sc.getBoundingClientRect().top)}px`;
+      if (next !== top) el.style.setProperty('--rail-top', (top = next));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    const size = () => {
+      el.style.setProperty('--tools-h', `${bar.offsetHeight}px`);
+      queue();
+    };
+    const ro = new ResizeObserver(size);
+    ro.observe(bar);
+    ro.observe(sc);
+    size();
+    place();
+    sc.addEventListener('scroll', queue, { passive: true });
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+      sc.removeEventListener('scroll', queue);
+    };
+  }, [hasList]);
+
   const jump = (clientY: number, rail: HTMLElement) => {
     const box = rail.getBoundingClientRect();
     const i = Math.max(0, Math.min(letters.length - 1, Math.floor(((clientY - box.top) / box.height) * letters.length)));
@@ -88,9 +125,15 @@ export function People() {
     if (letter === lastLetter.current) return;
     lastLetter.current = letter;
     haptic();
-    const target = scroller.current?.querySelector<HTMLElement>(`[data-letter="${letter}"]`);
     const sc = scroller.current;
-    if (target && sc) sc.scrollTop = target.offsetTop;
+    const bar = tools.current;
+    const target = sc?.querySelector<HTMLElement>(`[data-letter="${letter}"]`);
+    const first = target?.nextElementSibling;
+    if (!sc || !bar || !target || !first) return;
+    // A letter that is stuck reports where it is stuck, so measure from the row after it.
+    // It should land right under the stuck search field and chips.
+    const stuckAt = sc.getBoundingClientRect().top + (nav.current?.querySelector('.screen-header')?.clientHeight ?? 0) + bar.offsetHeight;
+    sc.scrollTop += first.getBoundingClientRect().top - target.offsetHeight - stuckAt;
   };
 
   const topTags = tags.value.slice(0, 12).map(([t]) => t);
@@ -100,14 +143,14 @@ export function People() {
   );
 
   return (
-    <div class="screen">
-      <ScreenHeader title={S.people.title}>
+    <div class="screen screen-nav screen-people" ref={nav}>
+      <ScreenHeader title={S.people.title} collapse below={<TopBanner />}>
         <SyncIndicator />
         <IconButton icon={ArrowUpDown} label={S.people.sort} onClick={() => setSheet('sort')} />
       </ScreenHeader>
-      <TopBanner />
       {total === 0 ? (
         <div class="scroll">
+          <LargeTitle>{S.people.title}</LargeTitle>
           <EmptyState icon={Users} title={S.people.emptyTitle} text={S.people.emptyText}>
             <Button onClick={() => go('#/new')}>{S.people.emptyButton}</Button>
             <Button variant="quiet" onClick={() => go('#/import')}>{S.people.emptyImport}</Button>
@@ -115,18 +158,19 @@ export function People() {
         </div>
       ) : (
         <>
-          <div class="people-tools">
-            <SearchField value={text} onValue={(v) => { searchText.value = v; }} placeholder={S.people.searchPlaceholder(total)} inputRef={searchInput} />
-            <div class="chip-row" role="group" aria-label={S.people.allTags}>
-              <Chip label={S.people.favourites} selected={fav} onClick={() => { favoritesOnly.value = !fav; }} />
-              {[...topTags, ...extraTags].map((t) => (
-                <Chip key={t} label={t} selected={chosen.includes(t)} onClick={() => { selectedTags.value = toggle(chosen, t); }} />
-              ))}
-              {tags.value.length > 12 && <Chip label={S.people.more} onClick={() => setSheet('tags')} />}
-            </div>
-          </div>
           <div class="scroll-wrap">
             <div class="scroll people-scroll" ref={scroller}>
+              <LargeTitle>{S.people.title}</LargeTitle>
+              <div class="people-tools" ref={tools}>
+                <SearchField value={text} onValue={(v) => { searchText.value = v; }} placeholder={S.people.searchPlaceholder(total)} inputRef={searchInput} />
+                <div class="chip-row" role="group" aria-label={S.people.allTags}>
+                  <Chip label={S.people.favourites} selected={fav} onClick={() => { favoritesOnly.value = !fav; }} />
+                  {[...topTags, ...extraTags].map((t) => (
+                    <Chip key={t} label={t} selected={chosen.includes(t)} onClick={() => { selectedTags.value = toggle(chosen, t); }} />
+                  ))}
+                  {tags.value.length > 12 && <Chip label={S.people.more} onClick={() => setSheet('tags')} />}
+                </div>
+              </div>
               {results.length === 0 ? (
                 <EmptyState icon={Users} title={S.people.noMatchTitle} text={text.trim() ? S.people.noMatchText(text.trim()) : undefined}>
                   {text.trim() && (

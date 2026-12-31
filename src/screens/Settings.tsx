@@ -23,7 +23,7 @@ import { applyUpdate, checkForUpdate, updateReady } from '../app/sw-client';
 import { S, SYNC_MESSAGE } from '../ui/strings';
 import { sourceUrl, timeAgo } from '../ui/format';
 import {
-  Banner, Button, EmptyState, Icon, ScreenHeader, SecretField, Section, SelectField, Switch, TextField, VaultUsername, cx,
+  Banner, Button, EmptyState, Icon, LargeTitle, ScreenHeader, SecretField, Section, SelectField, Switch, TextField, VaultUsername, cx, useNav,
 } from '../ui/components';
 import { Dialog, Sheet, SheetRow, useEscape } from '../ui/layers';
 import { connectionMessage, isWrongSecret, reportBug, toastBug } from '../ui/errors';
@@ -71,10 +71,12 @@ function Row({ icon, label, value, onClick, chevron = true, danger }: {
 export function Settings() {
   const now = useNow();
   const themes: [Theme, string][] = [['system', S.settings.themeSystem], ['light', S.settings.themeLight], ['dark', S.settings.themeDark]];
+  const nav = useNav();
   return (
-    <div class="screen">
-      <ScreenHeader title={S.settings.title} />
+    <div class="screen screen-nav" ref={nav}>
+      <ScreenHeader title={S.settings.title} collapse />
       <div class="scroll">
+        <LargeTitle>{S.settings.title}</LargeTitle>
         <ul class="rows settings-rows">
           <Row icon={RefreshCw} label={S.settings.sync} value={syncSummary(now)} onClick={() => go('#/settings/sync')} />
           <Row icon={ShieldCheck} label={S.settings.security} onClick={() => go('#/settings/security')} />
@@ -83,7 +85,8 @@ export function Settings() {
           <li class="settings-row settings-row-static">
             <Icon icon={Palette} size={22} class="row-icon" />
             <span class="settings-row-label" id="appearance-label">{S.settings.appearance}</span>
-            <span class="segmented" role="radiogroup" aria-labelledby="appearance-label">
+            <span class="segmented" role="radiogroup" aria-labelledby="appearance-label" data-on={themes.findIndex(([value]) => value === theme.value)}>
+              <span class="segment-thumb" aria-hidden="true" />
               {themes.map(([value, label]) => (
                 <button type="button" key={value} role="radio" aria-checked={theme.value === value} class={cx('segment', theme.value === value && 'segment-on')} onClick={() => { theme.value = value; }}>
                   {label}
@@ -101,8 +104,9 @@ export function Settings() {
 
 function Page({ title, children }: { title: string; children: ComponentChildren }) {
   useEscape(() => back('#/settings'));
+  const nav = useNav();
   return (
-    <div class="screen">
+    <div class="screen screen-nav" ref={nav}>
       <ScreenHeader title={title} onBack={() => back('#/settings')} />
       <div class="scroll page">{children}</div>
     </div>

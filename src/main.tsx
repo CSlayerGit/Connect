@@ -1,5 +1,4 @@
 // Entry point (build spec, section 9.6).
-import '@fontsource-variable/newsreader/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
@@ -16,5 +15,7 @@ if (window.top === window.self) {
   render(<App />, document.getElementById('app')!);
   void boot();
   void registerServiceWorker();
+  // iOS shows :active styles only while something listens for touches. Pressed states depend on it.
+  document.addEventListener('touchstart', () => undefined, { passive: true });
   if (import.meta.env.DEV) void import('./ui/dev');
 }

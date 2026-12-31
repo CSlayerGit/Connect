@@ -6,7 +6,7 @@ import { birthdays, due, people, todayStr } from '../app/store';
 import { go } from '../app/router';
 import { S } from '../ui/strings';
 import { birthdayLine, dueText } from '../ui/format';
-import { EmptyState, IconButton, PersonRow, ScreenHeader, Section } from '../ui/components';
+import { EmptyState, IconButton, LargeTitle, PersonRow, ScreenHeader, Section, useNav } from '../ui/components';
 import { TopBanner } from './People';
 
 export function Today() {
@@ -20,12 +20,13 @@ export function Today() {
     .slice(0, 5);
   const open = useCallback((id: string) => go(`#/p/${id}`), []);
   const empty = dueItems.length === 0 && bdays.length === 0 && recent.length === 0;
+  const nav = useNav();
 
   return (
-    <div class="screen">
-      <ScreenHeader title={S.today.title} />
-      <TopBanner />
+    <div class="screen screen-nav" ref={nav}>
+      <ScreenHeader title={S.today.title} collapse below={<TopBanner />} />
       <div class="scroll">
+        <LargeTitle>{S.today.title}</LargeTitle>
         <p class="today-date">{formatLongDay(today)}</p>
         {empty && <EmptyState icon={Sun} title={S.today.emptyTitle} text={S.today.emptyText} />}
         {dueItems.length > 0 && (
