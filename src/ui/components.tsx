@@ -137,16 +137,85 @@ export class PersonRow extends Component<PersonRowProps> {
 
 // ---------------------------------------------------------------- headers and navigation
 
-export function ScreenHeader({ title, onBack, children }: { title?: string; onBack?: () => void; children?: ComponentChildren }) {
+/**
+ * The bar across the top of a screen. It floats over the scroll area, clear at rest and frosted once content is under it.
+ * `collapse`: the screen shows its own large title (LargeTitle, or the person's name); this small centred one
+ * fades in when that has scrolled away. Without it the small title is the screen's heading and always shows.
+ * `below` is a strip pinned under the bar (the banner). Use together with `useNav()` on the screen element.
+ */
+export function ScreenHeader({ title, onBack, children, collapse, below }: {
+  title?: string;
+  onBack?: () => void;
+  children?: ComponentChildren;
+  collapse?: boolean;
+  below?: ComponentChildren;
+}) {
   return (
     <header class="screen-header">
       <div class="header-inner">
-        {onBack && <IconButton icon={ChevronLeft} label={S.generic.back} size={26} onClick={onBack} class="header-back" />}
-        {title && <h1 class={cx('header-title name', onBack && 'header-title-pushed')} tabIndex={-1} data-heading>{title}</h1>}
-        <div class="header-actions">{children}</div>
+        <div class="header-side">
+          {onBack && <IconButton icon={ChevronLeft} label={S.generic.back} size={26} onClick={onBack} />}
+        </div>
+        {title && !collapse
+          ? <h1 class="nav-title" tabIndex={-1} data-heading>{title}</h1>
+          : <div class="nav-title nav-title-late" aria-hidden="true">{title}</div>}
+        <div class="header-side header-actions">{children}</div>
       </div>
+      {below}
     </header>
   );
+}
+
+/** The big title at the top of a tab's scroll area. It scrolls away with the content. */
+export function LargeTitle({ children }: { children: ComponentChildren }) {
+  return <h1 class="large-title name" tabIndex={-1} data-heading data-large-title>{children}</h1>;
+}
+
+/**
+ * Ties a screen's header to its scroll area. Put the returned ref on the `.screen.screen-nav` element.
+ * It keeps `--head-h` at the header's real height, and sets `data-nav` to "top", "scrolled" (content is under the
+ * header) or "collapsed" (the element marked `data-large-title` has gone under it).
+ * Both are written straight to the DOM, so scrolling never re-renders the screen.
+ */
+export function useNav(): { current: HTMLDivElement | null } {
+  const ref = useRef<HTMLDivElement>(null);
+  const poke = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const head = el?.querySelector<HTMLElement>(':scope > .screen-header');
+    if (!el || !head) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const edge = head.getBoundingClientRect().bottom;
+      const big = el.querySelector<HTMLElement>('[data-large-title]');
+      const sc = el.querySelector<HTMLElement>('.scroll');
+      const state = big && big.getBoundingClientRect().bottom < edge + 6 ? 'collapsed' : sc && sc.scrollTop > 2 ? 'scrolled' : 'top';
+      if (el.dataset.nav !== state) el.dataset.nav = state;
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    const size = () => {
+      el.style.setProperty('--head-h', `${head.offsetHeight}px`);
+      queue();
+    };
+    const ro = new ResizeObserver(size);
+    ro.observe(head);
+    size();
+    read();
+    poke.current = queue;
+    // Scroll events do not bubble, but they can be captured on the way down.
+    el.addEventListener('scroll', queue, { capture: true, passive: true });
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', queue, { capture: true });
+    };
+  }, []);
+  // The scroll area can be swapped by a render (empty list, then a list): look again after each one.
+  useLayoutEffect(() => poke.current?.());
+  return ref;
 }
 
 export function ModalHeader({ title, onCancel, onSave, canSave, saveLabel = S.generic.save, busy }: {
@@ -172,7 +241,7 @@ export function ModalHeader({ title, onCancel, onSave, canSave, saveLabel = S.ge
   );
 }
 
-export function TabBar() {
+function TabBar() {
   const tab = currentTab.value;
   const dueCount = store.due.value.length;
   const badge = dueCount > 0 || store.birthdays.value.some((b) => b.inDays === 0);
@@ -195,23 +264,35 @@ export function TabBar() {
     </a>
   );
   return (
-    <nav class="tabbar" aria-label={S.app}>
-      <div class="tabbar-inner">
-        {item('people', Users, S.tabs.people, '#/')}
-        {item('today', Sun, S.tabs.today, '#/today', badge && dueCount > 0 ? S.tabs.todayBadge(dueCount) : undefined, badge)}
-        {item('settings', Settings, S.tabs.settings, '#/settings')}
-      </div>
+    <nav class="tabbar" aria-label={S.app} data-tab={tab}>
+      <span class="tab-pill" aria-hidden="true" />
+      {item('people', Users, S.tabs.people, '#/')}
+      {item('today', Sun, S.tabs.today, '#/today', badge && dueCount > 0 ? S.tabs.todayBadge(dueCount) : undefined, badge)}
+      {item('settings', Settings, S.tabs.settings, '#/settings')}
     </nav>
   );
 }
 
-export function AddButton() {
+/** What floats over the bottom of the tabs: the tab bar, and beside it the add button (tucked away on Settings). */
+export function Dock() {
+  const off = currentTab.value === 'settings';
   return (
-    <div class="add-wrap">
-      <button type="button" class="add-btn" aria-label={S.tabs.add} title={S.tabs.add} onClick={() => go('#/new')}>
-        <Icon icon={Plus} size={26} />
-      </button>
-    </div>
+    <>
+      <div class="dock-fade" aria-hidden="true" />
+      <div class="dock">
+        <TabBar />
+        <button
+          type="button"
+          class={cx('add-btn', off && 'add-btn-off')}
+          aria-label={S.tabs.add}
+          title={S.tabs.add}
+          inert={off}
+          onClick={() => go('#/new')}
+        >
+          <Icon icon={Plus} size={26} />
+        </button>
+      </div>
+    </>
   );
 }
 

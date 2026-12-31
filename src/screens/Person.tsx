@@ -14,7 +14,7 @@ import { act, birthdays, data, due, lastContact, showToast, todayStr } from '../
 import { back, go } from '../app/router';
 import { CADENCE_LABEL, CONTACT_KIND_LABEL, HISTORY_KIND_LABEL, LINK_KIND_LABEL, S } from '../ui/strings';
 import { dueText, fileSafe, firstName, metSentence, toDraft, workLine } from '../ui/format';
-import { Button, Chip, EmptyState, Icon, IconButton, Monogram, ScreenHeader, Section, cx } from '../ui/components';
+import { Button, Chip, EmptyState, Icon, IconButton, Monogram, ScreenHeader, Section, cx, useNav } from '../ui/components';
 import { Dialog, Sheet, SheetRow, useEscape, useLeaving } from '../ui/layers';
 import { toastBug } from '../ui/errors';
 import { closingPerson, filterByTag } from '../ui/ui-state';
@@ -29,8 +29,9 @@ export const HISTORY_ICON: Record<InteractionKind, LucideIcon> = {
 };
 
 export function Gone() {
+  const nav = useNav();
   return (
-    <div class="screen">
+    <div class="screen screen-nav" ref={nav}>
       <ScreenHeader onBack={() => back()} />
       <div class="scroll">
         <EmptyState icon={Users} title={S.person.gone}>
@@ -76,6 +77,8 @@ export function Person({ id }: { id: string }) {
 
   const [sheet, setSheet] = useState<'more' | 'cadence' | 'connect' | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [starred, setStarred] = useState(false);
+  const nav = useNav();
   useEscape(() => back());
 
   if (!p) return <Gone />;
@@ -115,14 +118,17 @@ export function Person({ id }: { id: string }) {
   };
 
   return (
-    <div class="screen">
-      <ScreenHeader onBack={() => back()}>
+    <div class="screen screen-nav" ref={nav}>
+      <ScreenHeader title={p.name} collapse onBack={() => back()}>
         <IconButton
           icon={Star}
           label={p.favorite ? S.person.favouriteOff : S.person.favouriteOn}
-          class={p.favorite ? 'star-btn-on' : 'star-btn'}
+          class={cx(p.favorite ? 'star-btn-on' : 'star-btn', starred && p.favorite && 'star-pop')}
           aria-pressed={!!p.favorite}
-          onClick={() => act((dd, ts) => patchPerson(dd, id, { favorite: p.favorite ? undefined : true }, ts))}
+          onClick={() => {
+            setStarred(true); // only a star the owner has just tapped pops; one that was already on stays still
+            act((dd, ts) => patchPerson(dd, id, { favorite: p.favorite ? undefined : true }, ts));
+          }}
         />
         <IconButton icon={Pencil} label={S.person.edit} onClick={() => go(`#/p/${id}/edit`)} />
         <IconButton icon={Ellipsis} label={S.person.more} onClick={() => setSheet('more')} />
@@ -130,7 +136,7 @@ export function Person({ id }: { id: string }) {
       <div class="scroll person">
         <div class="identity">
           <Monogram person={p} large />
-          <h1 class="person-name name" data-heading tabIndex={-1}>{p.name}</h1>
+          <h1 class="person-name name" data-heading data-large-title tabIndex={-1}>{p.name}</h1>
           {work && <p class="identity-line">{work}</p>}
           {p.nickname && <p class="identity-line identity-small">{S.person.knownAs(p.nickname)}</p>}
           {p.location && <p class="identity-line identity-small">{p.location}</p>}

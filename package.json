@@ -16,7 +16,6 @@
     "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/newsreader": "6.0.3",
     "@preact/signals": "2.12.0",
     "hash-wasm": "4.13.0",
     "lucide-preact": "1.97.0",

@@ -115,7 +115,7 @@ export function Lock() {
         )}
       </div>
       <div class="auth-spacer-a" />
-      <div class="auth-card">
+      <div class="auth-card" key={mode}>
         {mode === 'unlock' && (
           <form class="auth-form" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
             <AppMark />

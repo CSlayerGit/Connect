@@ -9,6 +9,11 @@
   --line: #DDE2DB;           /* hairlines between rows */
   --line-strong: #C3CBC3;    /* input borders */
   --scrim: rgb(14 21 18 / 0.45);
+  --glass-bar: rgb(245 246 242 / 0.8);     /* paper, see-through: header and search once content is under them */
+  --glass-float: rgb(255 255 255 / 0.72);  /* surface, see-through: the floating tab bar */
+  --glass-line: rgb(14 21 18 / 0.08);      /* edge of floating glass */
+  --shade: #000;                            /* laid over a screen that another one covers, at --under-dim */
+  --under-dim: 0.1;                         /* how dark a screen gets while another slides over it */
 
   /* text */
   --ink: #16201B;            /* 15.4:1 on paper */
@@ -37,13 +42,12 @@
 
   /* type */
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-name: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --text-xs: 0.8125rem;      /* 13: captions, tab labels */
   --text-sm: 0.9375rem;      /* 15: secondary lines, chips */
   --text-md: 1.0625rem;      /* 17: body, inputs, buttons */
-  --text-lg: 1.25rem;        /* 20: names in lists (serif) */
-  --text-xl: 1.75rem;        /* 28: screen titles (serif) */
-  --text-2xl: 2.125rem;      /* 34: name on the person screen (serif) */
+  --text-lg: 1.25rem;        /* 20: empty-state titles, the small title of a settings page */
+  --text-xl: 1.75rem;        /* 28: titles of setup and lock */
+  --text-2xl: 2.125rem;      /* 34: large titles, name on the person screen */
 
   /* space: multiples of 4 */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
@@ -53,21 +57,30 @@
   --r-tile: 10px;            /* 40px monogram */
   --r-tile-lg: 18px;         /* 72px monogram */
   --r-sheet: 20px;           /* top corners of sheets */
-  --r-pill: 999px;           /* chips, the add button */
+  --r-pill: 999px;           /* chips, search, tab bar, the add button */
 
   /* elevation: only floating things cast a shadow */
   --shadow-float: 0 6px 20px rgb(14 21 18 / 0.18), 0 1px 3px rgb(14 21 18 / 0.12);
   --shadow-sheet: 0 -8px 32px rgb(14 21 18 / 0.16);
 
   /* motion */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);         /* screens and sheets: fast start, long settle */
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);   /* small things that land with a slight overshoot */
   --t-fast: 120ms;
-  --t-sheet: 240ms;
+  --t-press: 320ms;          /* a pressed row or button lets go */
+  --t-state: 200ms;          /* chips, switches, titles: one state to another */
+  --t-sheet: 340ms;          /* sheets, dialogs and forms */
+  --t-screen: 380ms;         /* a screen pushed over another */
+  --under-shift: -28%;       /* how far the screen beneath moves aside */
 
   /* layout */
   --tap: 44px;               /* minimum touch target */
   --header-h: 52px;
-  --tabbar-h: 56px;
+  --head-h: calc(var(--header-h) + var(--safe-top));   /* measured per screen once it has rendered */
+  --tabbar-h: 60px;
+  --dock-side: 12px;                                    /* gap between the floating tab bar and the screen edge */
+  --dock-bottom: max(calc(var(--safe-bottom) - 10px), 12px);
+  --dock-clear: calc(var(--dock-bottom) + var(--tabbar-h));
   --content-max: 640px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -81,6 +94,7 @@
     color-scheme: dark;
     --paper: #0E1512; --surface: #17201C; --sunken: #0A100E; --line: #2A3630; --line-strong: #3A4841;
     --scrim: rgb(0 0 0 / 0.6);
+    --glass-bar: rgb(14 21 18 / 0.8); --glass-float: rgb(31 42 37 / 0.72); --glass-line: rgb(255 255 255 / 0.1); --under-dim: 0.3;
     --ink: #E8EDE9; --ink-2: #9BA8A0; --ink-3: #7C8A82;
     --primary: #7FCDA9; --primary-press: #6BB896; --on-primary: #0E1512; --primary-tint: #1D3A2E;
     --brass: #E3B95B; --brass-fill: #E3B95B; --danger: #F2867E; --danger-tint: #3A1F1C;
@@ -96,6 +110,7 @@
   color-scheme: dark;
   --paper: #0E1512; --surface: #17201C; --sunken: #0A100E; --line: #2A3630; --line-strong: #3A4841;
   --scrim: rgb(0 0 0 / 0.6);
+  --glass-bar: rgb(14 21 18 / 0.8); --glass-float: rgb(31 42 37 / 0.72); --glass-line: rgb(255 255 255 / 0.1); --under-dim: 0.3;
   --ink: #E8EDE9; --ink-2: #9BA8A0; --ink-3: #7C8A82;
   --primary: #7FCDA9; --primary-press: #6BB896; --on-primary: #0E1512; --primary-tint: #1D3A2E;
   --brass: #E3B95B; --brass-fill: #E3B95B; --danger: #F2867E; --danger-tint: #3A1F1C;
